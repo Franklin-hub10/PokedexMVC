@@ -1,0 +1,25 @@
+﻿@model PokeMVC.Models.PokemonDetail
+@{
+    ViewData["Title"] = $"#{Model.Id} - {Model.Name}";
+}
+
+<div class="container py-3">
+    <a asp-controller="Pokemon" asp-action="Index" class="btn btn-outline-secondary mb-3">← Volver</a>
+
+    <div class="row g-4 align-items-center">
+        <div class="col-md-4 text-center">
+            <img src="@(Model.Sprites.Front_Default ?? $"https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/{Model.Id}.png")"
+                 alt="@Model.Name" class="img-fluid" />
+        </div>
+        <div class="col-md-8">
+            <h2 class="mb-3">#@Model.Id — @char.ToUpper(Model.Name[0])@Model.Name.Substring(1)</h2>
+            <p><strong>Altura:</strong> @Model.Height dm</p>
+            <p><strong>Peso:</strong> @Model.Weight hg</p>
+            <p>
+                <strong>Tipos:</strong>
+                @string.Join(", ", Model.Types.OrderBy(t => t.Slot).Select(t => t.Type.Name))
+            </p>
+        </div>
+    </div>
+</div>
+    

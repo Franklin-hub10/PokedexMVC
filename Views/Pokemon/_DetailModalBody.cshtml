@@ -1,0 +1,21 @@
+﻿@model PokeMVC.Models.PokemonDetail
+
+<div class="row g-3 align-items-center">
+    <div class="col-12 text-center">
+        <img src="@(Model.Sprites.Front_Default ?? $"https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/{Model.Id}.png")"
+             alt="@Model.Name" class="img-fluid" style="max-height:220px" />
+    </div>
+    <div class="col-12 text-center">
+        <div class="d-inline-flex gap-2 flex-wrap">
+            @foreach (var t in Model.Types.OrderBy(x => x.Slot))
+            {
+                <span class="badge bg-secondary badge-pill text-capitalize">@t.Type.Name</span>
+            }
+        </div>
+    </div>
+    <div class="col-12 text-center">
+        <p class="mb-1"><strong>N.º:</strong> @Model.Id</p>
+        <p class="mb-1"><strong>Altura:</strong> @Model.Height dm</p>
+        <p class="mb-0"><strong>Peso:</strong> @Model.Weight hg</p>
+    </div>
+</div>

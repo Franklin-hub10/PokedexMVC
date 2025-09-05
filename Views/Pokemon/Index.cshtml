@@ -1,0 +1,203 @@
+﻿@model PokeMVC.Models.PokemonPageViewModel
+@{
+    ViewData["Title"] = "Pokédex";
+    var window = 3;
+    var start = Math.Max(1, Model.Page - window);
+    var end = Math.Min(Model.TotalPages, Model.Page + window);
+}
+
+<section class="hero p-4 p-md-5 mb-4 text-center">
+    <h1 class="display-5 fw-bold mb-2">Pokédex</h1>
+    <p class="text-muted mb-0">Explora los Pokémon por páginas y mira sus detalles al instante.</p>
+</section>
+
+@if (Model.Items.Any())
+{
+    <!-- ===================== POKÉDEX CARCASA ===================== -->
+    <div class="pokedex mx-auto mb-5">
+        <!-- Panel izquierdo -->
+        <div class="pokedex-left">
+            <div class="pokedex-top">
+                <span class="led led-large"></span>
+                <span class="led led-small"></span>
+                <span class="led led-small"></span>
+            </div>
+
+            <!-- Bisagra/curva superior -->
+            <div class="pokedex-curve"></div>
+
+            <!-- Pantalla (Aquí vive el carrusel) -->
+            <div class="pokedex-screen shadow-sm">
+                <div class="screen-inner">
+                    <div id="pokeCarousel" class="carousel slide" data-bs-ride="carousel" data-bs-interval="3500">
+                        <div class="carousel-inner">
+                            @for (int i = 0; i < Model.Items.Count; i++)
+                            {
+                                var p = Model.Items[i];
+                                <div class="carousel-item @(i == 0 ? "active" : "") text-center">
+                                    <img src="@p.ImageUrl"
+                                         class="d-block mx-auto poke-sprite-lg"
+                                         alt="@p.Name" loading="lazy" />
+                                    <div class="carousel-caption d-none d-md-block">
+                                        <h5 class="fw-semibold badge text-bg-dark bg-opacity-75 rounded-3 px-3 py-2">
+                                            #@p.Id — @p.Name
+                                        </h5>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+
+                        <!-- Controles con estilo integrado -->
+                        <button class="carousel-control-prev pokedex-arrow prev" type="button" data-bs-target="#pokeCarousel" data-bs-slide="prev" aria-label="Anterior">
+                            <span class="visually-hidden">Anterior</span>
+                        </button>
+                        <button class="carousel-control-next pokedex-arrow next" type="button" data-bs-target="#pokeCarousel" data-bs-slide="next" aria-label="Siguiente">
+                            <span class="visually-hidden">Siguiente</span>
+                        </button>
+                    </div>
+                </div>
+                <!-- Indicadores y “HUD” -->
+                <div class="screen-hud mt-2">
+                    <div class="hud-dot"></div>
+                    <div class="hud-bar"></div>
+                    <div class="hud-dot"></div>
+                </div>
+            </div>
+
+            <!-- Controles inferiores -->
+            <div class="pokedex-controls">
+                <div class="d-pad">
+                    <span class="up"></span>
+                    <span class="left"></span>
+                    <span class="center"></span>
+                    <span class="right"></span>
+                    <span class="down"></span>
+                </div>
+                <div class="btns">
+                    <button type="button" class="btn-round" data-action="prev" title="Anterior"></button>
+                    <button type="button" class="btn-round btn-round-primary" data-action="next" title="Siguiente"></button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Panel derecho (simulado con “bisagra” y ranuras) -->
+        <div class="pokedex-right">
+            <div class="speaker">
+                <span></span><span></span><span></span>
+                <span></span><span></span><span></span>
+            </div>
+            <div class="card-slot"></div>
+        </div>
+    </div>
+}
+
+<!-- ===================== GRID POKÉDEX (tarjetas) ===================== -->
+<div class="row row-cols-2 row-cols-sm-3 row-cols-md-4 row-cols-lg-5 g-4">
+    @foreach (var p in Model.Items)
+    {
+        <div class="col">
+            <div class="card h-100 poke-card">
+                <img src="@p.ImageUrl" class="card-img-top p-3 poke-sprite" alt="@p.Name" loading="lazy" />
+                <div class="card-body d-flex flex-column text-center">
+                    <h6 class="card-title fw-semibold mb-2">@p.Id - @p.Name</h6>
+                    <div class="mt-auto">
+                        <a href="javascript:void(0)" class="btn btn-primary btn-sm"
+                           data-poke-id="@p.Id" data-poke-name="@p.Name">Ver detalle</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+<!-- ===================== PAGINACIÓN ===================== -->
+<nav aria-label="Paginación" class="mt-4">
+    <ul class="pagination justify-content-center">
+        <li class="page-item @(Model.Page <= 1 ? "disabled" : "")">
+            <a class="page-link" asp-action="Index" asp-route-page="@(Model.Page - 1)">Anterior</a>
+        </li>
+
+        @if (start > 1)
+        {
+            <li class="page-item"><a class="page-link" asp-action="Index" asp-route-page="1">1</a></li>
+            @if (start > 2)
+            {
+                <li class="page-item disabled"><span class="page-link">…</span></li>
+            }
+        }
+
+        @for (int i = start; i <= end; i++)
+        {
+            <li class="page-item @(i == Model.Page ? "active" : "")">
+                <a class="page-link" asp-action="Index" asp-route-page="@i">@i</a>
+            </li>
+        }
+
+        @if (end < Model.TotalPages)
+        {
+            @if (end < Model.TotalPages - 1)
+            {
+                <li class="page-item disabled"><span class="page-link">…</span></li>
+            }
+            <li class="page-item"><a class="page-link" asp-action="Index" asp-route-page="@Model.TotalPages">@Model.TotalPages</a></li>
+        }
+
+        <li class="page-item @(Model.Page >= Model.TotalPages ? "disabled" : "")">
+            <a class="page-link" asp-action="Index" asp-route-page="@(Model.Page + 1)">Siguiente</a>
+        </li>
+    </ul>
+</nav>
+
+<!-- ===================== MODAL DETALLE ===================== -->
+<div class="modal fade" id="pokemonModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Detalle Pokémon</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body" id="pokemonModalBody">Cargando...</div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Controlar el carrusel con los botones “redondos” de la Pokédex
+        document.addEventListener('click', (ev) => {
+            const btn = ev.target.closest('.btn-round');
+            if (!btn) return;
+            const action = btn.dataset.action;
+            const el = document.getElementById('pokeCarousel');
+            if (!el) return;
+            const car = bootstrap.Carousel.getOrCreateInstance(el);
+            if (action === 'prev') car.prev();
+            if (action === 'next') car.next();
+        });
+
+        // Modal detalle (igual que tenías)
+        document.addEventListener('click', async (ev) => {
+            const trigger = ev.target.closest('[data-poke-id]');
+            if (!trigger) return;
+
+            const id = trigger.dataset.pokeId;
+            const name = trigger.dataset.pokeName;
+            const modalEl = document.getElementById('pokemonModal');
+            const titleEl = modalEl.querySelector('.modal-title');
+            const bodyEl  = document.getElementById('pokemonModalBody');
+
+            titleEl.textContent = `#${id} - ${name}`;
+            bodyEl.innerHTML = 'Cargando...';
+
+            try {
+                const resp = await fetch(`/Pokemon/DetailsPartial/${id}`);
+                const html = await resp.text();
+                bodyEl.innerHTML = html;
+            } catch {
+                bodyEl.innerHTML = '<p class="text-danger">No se pudo cargar el detalle.</p>';
+            }
+
+            bootstrap.Modal.getOrCreateInstance(modalEl).show();
+        });
+    </script>
+}
